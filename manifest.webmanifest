@@ -1,0 +1,27 @@
+{
+  "name": "MovieHub TV — シネマ＆アニメ統合テレビアプリ",
+  "short_name": "MovieHub TV",
+  "description": "公式YouTube・名作アーカイブ・オープンアニメ・NASA映像をテレビの大画面で再生できる合法動画統合アプリ",
+  "lang": "ja",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#06080d",
+  "theme_color": "#06080d",
+  "categories": ["entertainment", "video"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
