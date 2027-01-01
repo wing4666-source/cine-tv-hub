@@ -159,29 +159,6 @@ window.MHTV_CATALOG = [
      1. YouTube公式アニメ本編・期間限定イッキ見（実在・oEmbed確認済み）
      =========================================================== */
   {
-    id: 'yt-ao-no-miburo',
-    source: 'youtube',
-    playable: true,
-    playMode: 'youtube',
-    youtubeId: 'SEJYrTtPAg0',
-    title: '青のミブロ 芹沢暗殺編（全14話イッキ見）',
-    originalTitle: '青のミブロ 芹沢暗殺編',
-    creator: 'フル☆アニメTV（講談社公式）',
-    year: 2026,
-    runtime: '全14話',
-
-    genres: ['アニメ', 'アクション・SF'],
-    tags: ['全話無料', '期間限定', '幕末', '時代劇'],
-    expireNote: '2027年1月22日 16:59まで公式配信',
-    description: '幕末の京都を舞台に、新選組の青春と葛藤を描く話題のアニメ「芹沢暗殺編」全14話を、講談社公式YouTubeチャンネルにて無料一挙配信。テレビ画面でそのまま連続視聴できます。',
-    thumb: 'https://i.ytimg.com/vi/SEJYrTtPAg0/maxresdefault.jpg',
-    fallbackThumb: 'https://i.ytimg.com/vi/SEJYrTtPAg0/hqdefault.jpg',
-    license: 'YouTube公式無料配信',
-    externalUrl: 'https://www.youtube.com/watch?v=SEJYrTtPAg0',
-    searchKeys: 'あおのみぶろ 青のミブロ せりざわあんさつへん ao no miburo しんせんぐみ 講談社 ふるあにめ',
-    featured: true
-  },
-  {
     id: 'yt-kaiji-s1',
     source: 'youtube',
     playable: true,

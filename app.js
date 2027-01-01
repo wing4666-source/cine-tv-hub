@@ -420,7 +420,7 @@
     const openBlender = CATALOG.filter((it) => it.source === 'open' && !it.id.startsWith('nasa-'));
     const nasaVideos = CATALOG.filter((it) => it.id.startsWith('nasa-'));
 
-    appendRow('いま無料で観れるアニメ本編（YouTube公式）', ytAnime, {
+    appendRow('公式YouTubeのアニメ本編（配信地域・期間により変動）', ytAnime, {
       moreLabel: 'YouTube公式をすべて →',
       onMore: () => { state.source = 'youtube'; renderAll(); }
     });
@@ -550,7 +550,7 @@
     } else if (item.corsAudio) {
       $('detailAudioNote').textContent = '音声：CORS許可済みのため、自動で「シネマ標準（TOHOシネマズ風EQ＋歪み防止リミッター）」Web Audio音響が適用されます。';
     } else {
-      $('detailAudioNote').textContent = '音声：ネイティブ高音質再生（Archive.orgのCORS制約によりWeb Audio加工なし。映像・音声とも途切れなく直接再生されます）。';
+      $('detailAudioNote').textContent = '音声：ネイティブ再生（Archive.orgのCORS制約によりWeb Audio加工なし）。';
     }
 
     const expEl = $('detailExpire');
@@ -974,7 +974,7 @@
     ]
   };
 
-  const QUICK_KEYWORDS = ['コナン', 'カイジ', '青のミブロ', 'スパイダーマン', 'ガンダム', 'シャレード', 'NASA', 'シンテル', 'スーパーマン', 'ドラえもん'];
+  const QUICK_KEYWORDS = ['コナン', 'カイジ', 'スパイダーマン', 'ガンダム', 'NASA', 'シンテル', 'スーパーマン', 'ドラえもん'];
 
   function renderKanaGrid() {
     const keys = KANA_SETS[state.kanaMode] || KANA_SETS.hira;
@@ -998,7 +998,7 @@
     }
     const list = CATALOG.filter((it) => matchesQuery(it, q));
     $('searchResultsHead').textContent = q
-      ? `「${q}」の検索結果：${list.length}作品（アプリ内再生可能）`
+      ? `「${q}」の検索結果：${list.length}作品（再生可否は地域・配信期間・端末によります）`
       : `おすすめ作品：${list.length}作品`;
     const grid = $('searchResultsGrid');
     grid.innerHTML = '';
@@ -1350,7 +1350,7 @@
 
   function registerServiceWorker() {
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-      navigator.serviceWorker.register('./sw.js?v=1.0.1').catch(() => null);
+      navigator.serviceWorker.register('./sw.js?v=1.0.2').catch(() => null);
     }
   }
 
