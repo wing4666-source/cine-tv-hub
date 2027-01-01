@@ -169,6 +169,38 @@
       .replace(/[\s・\-ー_　:：『』「」()（）!！?？]/g, '');
   }
 
+  function romajiToHiragana(s) {
+    const map = {
+      kya:'きゃ',kyu:'きゅ',kyo:'きょ',sha:'しゃ',shu:'しゅ',sho:'しょ',sya:'しゃ',syu:'しゅ',syo:'しょ',
+      cha:'ちゃ',chu:'ちゅ',cho:'ちょ',tya:'ちゃ',tyu:'ちゅ',tyo:'ちょ',nya:'にゃ',nyu:'にゅ',nyo:'にょ',
+      hya:'ひゃ',hyu:'ひゅ',hyo:'ひょ',mya:'みゃ',myu:'みゅ',myo:'みょ',rya:'りゃ',ryu:'りゅ',ryo:'りょ',
+      gya:'ぎゃ',gyu:'ぎゅ',gyo:'ぎょ',ja:'じゃ',ju:'じゅ',jo:'じょ',bya:'びゃ',byu:'びゅ',byo:'びょ',
+      pya:'ぴゃ',pyu:'ぴゅ',pyo:'ぴょ',shi:'し',chi:'ち',tsu:'つ',fu:'ふ',ji:'じ',
+      a:'あ',i:'い',u:'う',e:'え',o:'お',ka:'か',ki:'き',ku:'く',ke:'け',ko:'こ',
+      sa:'さ',si:'し',su:'す',se:'せ',so:'そ',ta:'た',ti:'ち',tu:'つ',te:'て',to:'と',
+      na:'な',ni:'に',nu:'ぬ',ne:'ね',no:'の',ha:'は',hi:'ひ',hu:'ふ',he:'へ',ho:'ほ',
+      ma:'ま',mi:'み',mu:'む',me:'め',mo:'も',ya:'や',yu:'ゆ',yo:'よ',ra:'ら',ri:'り',ru:'る',re:'れ',ro:'ろ',
+      wa:'わ',wo:'を',ga:'が',gi:'ぎ',gu:'ぐ',ge:'げ',go:'ご',za:'ざ',zi:'じ',zu:'ず',ze:'ぜ',zo:'ぞ',
+      da:'だ',di:'ぢ',du:'づ',de:'で',do:'ど',ba:'ば',bi:'び',bu:'ぶ',be:'べ',bo:'ぼ',pa:'ぱ',pi:'ぴ',pu:'ぷ',pe:'ぺ',po:'ぽ'
+    };
+    let out = '';
+    for (let i = 0; i < s.length;) {
+      if (i + 1 < s.length && s[i] === s[i + 1] && /[bcdfghjklmpqrstvwxyz]/.test(s[i])) {
+        out += 'っ'; i++; continue;
+      }
+      if (s[i] === 'n' && (!s[i + 1] || !/[aiueoy]/.test(s[i + 1]))) {
+        out += 'ん'; i += s[i + 1] === "'" ? 2 : 1; continue;
+      }
+      let found = false;
+      for (let n = 3; n >= 1; n--) {
+        const part = s.slice(i, i + n);
+        if (map[part]) { out += map[part]; i += n; found = true; break; }
+      }
+      if (!found) out += s[i++];
+    }
+    return out;
+  }
+
   function matchesQuery(item, q) {
     if (!q) return true;
     const nq = normalizeText(q);
@@ -183,7 +215,7 @@
       (item.tags || []).join(' '),
       sourceLabel(item.source)
     ].join(' '));
-    return hay.includes(nq);
+    return hay.includes(nq) || (/^[a-z']+$/.test(nq) && hay.includes(romajiToHiragana(nq)));
   }
 
   function escapeHtml(s) {
@@ -249,7 +281,6 @@
     `;
     heroTitle.textContent = item.title;
     heroMeta.innerHTML = `
-      <span class="star">★ ${escapeHtml(item.rating || '4.6')}</span>
       <span>${escapeHtml(String(item.year || ''))}</span>
       <span>${escapeHtml(item.runtime || '')}</span>
       <span>${escapeHtml(item.creator || '')}</span>
@@ -294,7 +325,7 @@
              onerror="if(this.dataset.fb&&this.src!==this.dataset.fb){this.src=this.dataset.fb;}else{this.style.opacity='0.2';}"
              data-fb="${fb}">
         <div class="card-top-badges">
-          <span class="card-pill live">${item.playMode === 'youtube' ? '公式YouTube' : item.source === 'archive' ? 'フル無料' : 'CC公開'}</span>
+          <span class="card-pill live">${item.playMode === 'youtube' ? '公式YouTube' : item.id.startsWith('nasa-') ? 'NASA公式' : 'CC公開'}</span>
           ${item.corsAudio ? '<span class="card-pill webaudio">シネマ音響</span>' : ''}
         </div>
         ${pct > 1 ? `<div class="card-progress"><span style="width:${pct}%"></span></div>` : ''}
@@ -305,7 +336,6 @@
           <span class="source-name">${escapeHtml(sourceLabel(item.source))}</span>
           <span>${escapeHtml(String(item.year || ''))}</span>
           <span>${escapeHtml(item.runtime || '')}</span>
-          ${!compact && item.rating ? `<span style="color:var(--accent)">★ ${escapeHtml(item.rating)}</span>` : ''}
         </div>
         ${!compact && item.expireNote ? `<div class="card-expire">${escapeHtml(item.expireNote)}</div>` : ''}
       </div>
@@ -339,7 +369,8 @@
 
   function getFilteredCatalog() {
     return CATALOG.filter((it) => {
-      if (state.source !== 'all' && it.source !== state.source) return false;
+      if (state.source === 'archive' && !/^https:\/\/archive\.org\//.test(it.streamUrl || '')) return false;
+      if (state.source !== 'all' && state.source !== 'archive' && it.source !== state.source) return false;
       if (state.genre !== 'all' && !(it.genres || []).includes(state.genre)) return false;
       return true;
     });
@@ -354,7 +385,7 @@
     }
 
     const filtered = getFilteredCatalog();
-    catalogStatsEl.textContent = `表示中：${filtered.length}作品（全${CATALOG.length}作品がアプリ内再生対応）`;
+    catalogStatsEl.textContent = `表示中：${filtered.length}作品（再生可否は地域・配信期間・端末により異なります）`;
 
     // 絞り込み中（特定のソースまたはジャンル選択時）は一覧グリッド表示
     if (state.source !== 'all' || state.genre !== 'all') {
@@ -385,8 +416,7 @@
 
     const ytAnime = CATALOG.filter((it) => it.source === 'youtube' && it.genres.includes('アニメ') && !it.genres.includes('予告編'));
     const ytTrailers = CATALOG.filter((it) => it.source === 'youtube' && it.genres.includes('予告編'));
-    const archiveMovies = CATALOG.filter((it) => it.source === 'archive' && it.genres.includes('映画'));
-    const archiveAnime = CATALOG.filter((it) => it.source === 'archive' && it.genres.includes('アニメ') && !it.genres.includes('映画'));
+    const archiveMovies = CATALOG.filter((it) => /^https:\/\/archive\.org\//.test(it.streamUrl || ''));
     const openBlender = CATALOG.filter((it) => it.source === 'open' && !it.id.startsWith('nasa-'));
     const nasaVideos = CATALOG.filter((it) => it.id.startsWith('nasa-'));
 
@@ -395,7 +425,7 @@
       onMore: () => { state.source = 'youtube'; renderAll(); }
     });
     appendRow('話題の劇場版・映画公式予告編', ytTrailers);
-    appendRow('クラシック名作映画 フル本編（パブリックドメイン）', archiveMovies, {
+    appendRow('アーカイブで観るオープン映画', archiveMovies, {
       moreLabel: 'アーカイブをすべて →',
       onMore: () => { state.source = 'archive'; renderAll(); }
     });
@@ -403,7 +433,6 @@
       moreLabel: 'オープン映像をすべて →',
       onMore: () => { state.source = 'open'; renderAll(); }
     });
-    appendRow('クラシック短編アニメ名作選', archiveAnime);
     appendRow('NASA公式 宇宙ドキュメンタリー（シネマ音響対応）', nasaVideos);
   }
 
@@ -432,7 +461,7 @@
     const q = (state.hubQuery || '').trim();
     $('hubSearchInput').value = q;
     $('hubQueryNote').textContent = q
-      ? `「${q}」の各公式サービス検索リンクを表示中（クリックすると公式サイトが新しいタブで開きます）`
+      ? `「${q}」の公式検索リンク（配信の有無は各サービスで確認してください）`
       : '各サービスのトップページを開きます';
 
     $('serviceGrid').innerHTML = SERVICES.map((s) => {
@@ -509,7 +538,6 @@
     $('detailTitle').textContent = item.title;
     $('detailOriginal').textContent = item.originalTitle && item.originalTitle !== item.title ? item.originalTitle : '';
     $('detailMeta').innerHTML = `
-      <span style="color:var(--accent)">★ ${escapeHtml(item.rating || '4.6')}</span>
       <span>${escapeHtml(String(item.year || ''))}年</span>
       <span>${escapeHtml(item.runtime || '')}</span>
       <span>${escapeHtml(item.creator || '')}</span>
@@ -798,7 +826,7 @@
       const parts = lines[timeIdx].split('-->');
       if (parts.length < 2) continue;
       const start = parseSubTime(parts[0]);
-      const end = parseSubTime(parts[1].split(/\s+/)[0]);
+      const end = parseSubTime(parts[1].trim().split(/\s+/)[0]);
       const body = lines.slice(timeIdx + 1).join('\n').replace(/<[^>]+>/g, '').trim();
       if (body && end > start) cues.push({ start, end, text: body });
     }
@@ -999,10 +1027,10 @@
      空間リモコン（矢印キー / D-pad / Enter / Esc / Back）ナビゲーション
      ============================================================ */
   function getActiveScope() {
+    if (!castModal.classList.contains('hidden')) return castModal;
     if (!playerOverlay.classList.contains('hidden')) return playerOverlay;
     if (!searchModal.classList.contains('hidden')) return searchModal;
     if (!detailModal.classList.contains('hidden')) return detailModal;
-    if (!castModal.classList.contains('hidden')) return castModal;
     return document.body;
   }
 
@@ -1083,10 +1111,10 @@
 
     // Esc / Backspace（入力欄外）でモーダルやプレイヤーを閉じる
     if (e.key === 'Escape' || (e.key === 'Backspace' && !isTyping)) {
+      if (!castModal.classList.contains('hidden')) { e.preventDefault(); closeModal(castModal); return; }
       if (!playerOverlay.classList.contains('hidden')) { e.preventDefault(); closePlayer(); return; }
       if (!searchModal.classList.contains('hidden')) { e.preventDefault(); closeModal(searchModal); return; }
       if (!detailModal.classList.contains('hidden')) { e.preventDefault(); closeModal(detailModal); return; }
-      if (!castModal.classList.contains('hidden')) { e.preventDefault(); closeModal(castModal); return; }
     }
 
     // プレイヤー再生中のショートカット
@@ -1095,16 +1123,6 @@
       if (e.key === ' ' && vid) {
         e.preventDefault();
         vid.paused ? vid.play().catch(() => null) : vid.pause();
-        return;
-      }
-      if (e.key === 'ArrowRight' && vid) {
-        e.preventDefault();
-        vid.currentTime = Math.min(vid.duration || Infinity, (vid.currentTime || 0) + 10);
-        return;
-      }
-      if (e.key === 'ArrowLeft' && vid) {
-        e.preventDefault();
-        vid.currentTime = Math.max(0, (vid.currentTime || 0) - 10);
         return;
       }
       if ((e.key === 'f' || e.key === 'F')) {
@@ -1133,6 +1151,7 @@
 
     // 矢印キーによる空間フォーカス移動（入力欄内の左右移動は妨げない）
     if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+      if (tag === 'SELECT' && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) return;
       if (isTyping && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) return;
       if (e.target && e.target.type === 'range') return;
       e.preventDefault();
@@ -1219,6 +1238,14 @@
     $('localVideoInput').addEventListener('change', (e) => {
       const f = e.target.files && e.target.files[0];
       if (f) loadLocalVideoFile(f);
+    });
+    document.querySelectorAll('label.file-label').forEach((label) => {
+      label.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          label.querySelector('input[type="file"]')?.click();
+        }
+      });
     });
     const dz = $('videoDropZone');
     dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('dragover'); });
@@ -1323,7 +1350,7 @@
 
   function registerServiceWorker() {
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-      navigator.serviceWorker.register('./sw.js?v=1.0.0').catch(() => null);
+      navigator.serviceWorker.register('./sw.js?v=1.0.1').catch(() => null);
     }
   }
 

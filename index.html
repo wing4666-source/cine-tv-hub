@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="./styles.css?v=1.0.0">
+  <link rel="stylesheet" href="./styles.css?v=1.0.1">
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js" defer></script>
 </head>
 <body>
@@ -89,7 +89,7 @@
         <div>
           <span class="badge badge-open">アプリ内再生</span>
           <h2>自分の動画・カスタムURLプレイヤー</h2>
-          <p class="panel-sub">端末のMP4・WebM・MKVファイル、またはご自身が用意した直接MP4 / HLS(.m3u8) URLを、シネマ音響と日本語字幕付きで大画面再生できます。</p>
+          <p class="panel-sub">端末の対応動画やご自身が用意した直接MP4 / HLS(.m3u8) URLを大画面で再生。シネマ音響はローカル動画に対応し、外部URLの音響加工は行いません。</p>
         </div>
       </div>
 
@@ -161,7 +161,7 @@
         <div>
           <span class="badge badge-hub">公式配信へ</span>
           <h2>どこで観れる？ 公式配信サービス横断ハブ</h2>
-          <p class="panel-sub">有料・DRM保護作品は各公式サービス上で安全に視聴できます。作品名を入れて各社の配信状況を一発検索できます。</p>
+          <p class="panel-sub">作品名を入れると各公式サービスへの検索リンクを作成します。リンク先で配信状況と料金をご確認ください。</p>
         </div>
       </div>
 
@@ -193,7 +193,7 @@
   </main>
 
   <footer class="footer">
-    <p>MovieHub TV — 100%合法な公式配信・パブリックドメイン・オープンライセンス映像のみを収録。有料・著作権保護作品は各公式配信サービスへ安全に誘導します。</p>
+    <p>MovieHub TV — 公式配信やオープンライセンスの映像をご案内します。視聴可否は地域・配信期間・端末・各サービスの契約条件によって異なります。</p>
     <p class="footer-hint">リモコン操作：↑↓←→で移動 / Enterで決定・再生 / Esc・戻るで閉じる / Fで全画面 / Spaceで一時停止</p>
   </footer>
 
@@ -326,7 +326,7 @@
         </div>
       </div>
       <div class="embed-controls-hint hidden" id="embedControlsHint">
-        <span>公式埋め込みプレイヤーで再生中（操作・画質・字幕設定はプレイヤー内のボタンをご利用ください）。ブラウザのクロスオリジン制約により、第三者埋め込み動画へのWeb Audioシネマ音響加工は行われません。</span>
+        <span>公式埋め込みプレイヤー（操作・画質・字幕設定はプレイヤー内で行います。視聴可能な地域や期間は配信元により異なります）。ブラウザのクロスオリジン制約により、第三者埋め込み動画へのWeb Audioシネマ音響加工は行われません。</span>
       </div>
     </div>
   </div>
@@ -371,8 +371,8 @@
   <!-- トースト通知 -->
   <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="./data.js?v=1.0.0"></script>
-  <script src="./audio.js?v=1.0.0"></script>
-  <script src="./app.js?v=1.0.0"></script>
+  <script src="./data.js?v=1.0.1"></script>
+  <script src="./audio.js?v=1.0.1"></script>
+  <script src="./app.js?v=1.0.1"></script>
 </body>
 </html>
