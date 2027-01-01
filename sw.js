@@ -1,11 +1,11 @@
-const CACHE_NAME = 'moviehub-tv-v1.0.2';
+const CACHE_NAME = 'moviehub-tv-v1.0.3';
 const APP_SHELL = [
   './',
   './index.html',
-  './styles.css?v=1.0.2',
-  './data.js?v=1.0.2',
-  './audio.js?v=1.0.2',
-  './app.js?v=1.0.2',
+  './styles.css?v=1.0.3',
+  './data.js?v=1.0.3',
+  './audio.js?v=1.0.3',
+  './app.js?v=1.0.3',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png'

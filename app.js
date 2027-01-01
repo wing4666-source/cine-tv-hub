@@ -527,6 +527,7 @@
      詳細モーダル
      ============================================================ */
   function openDetail(item) {
+    if (!searchModal.classList.contains('hidden')) closeModal(searchModal);
     state.lastTriggerFocus = document.activeElement;
     state.currentDetail = item;
     $('detailBanner').style.backgroundImage = `url("${item.thumb || item.fallbackThumb || ''}")`;
@@ -1350,7 +1351,7 @@
 
   function registerServiceWorker() {
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-      navigator.serviceWorker.register('./sw.js?v=1.0.2').catch(() => null);
+      navigator.serviceWorker.register('./sw.js?v=1.0.3').catch(() => null);
     }
   }
 
